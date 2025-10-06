@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 Sevimli Hayvan Tanıyıcı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 25%, #fd79a8 50%, #e17055 75%, #74b9ff 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header - Sevimli ve hayvan dostu */
+        .header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: rgba(255,255,255,0.9);
+            margin: 1rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 3px solid #ff7675;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(255,182,193,0.5);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #636e72;
+            font-weight: 500;
+        }
+
+        /* Ana container - Scroll yok, tam ekran */
+        .main-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 0 1rem 1rem;
+            min-height: 0;
+        }
+
+        /* Upload section - Sol */
+        .upload-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 3px solid #fd79a8;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3436;
+            text-align: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #fd79a8;
+            border-radius: 15px;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #fff5f5, #ffe8e8);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover {
+            border-color: #e84393;
+            background: linear-gradient(135deg, #ffe8e8, #ffd3d3);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #fd79a8;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .upload-text {
+            font-size: 1rem;
+            color: #2d3436;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(253, 121, 168, 0.3);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(253, 121, 168, 0.4);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            color: #fd79a8;
+            margin: 1rem 0;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #ffe8e8;
+            border-top: 3px solid #fd79a8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Messages */
+        .upload-success {
+            display: none;
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            display: none;
+            background: linear-gradient(135deg, #e17055, #d63031);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Preview section - Orta */
+        .preview-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 3px solid #74b9ff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: auto;
+            max-height: calc(100% - 4rem);
+            border-radius: 15px;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 2px solid #74b9ff;
+            object-fit: cover;
+        }
+
+        .preview-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #b2bec3;
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9ff, #e8f2ff);
+        }
+
+        .preview-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        /* Results section - Sağ */
+        .results-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 1.2rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 3px solid #00b894;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #results {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        /* Custom scrollbar */
+        #results::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #results::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+
+        #results::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00b894, #55a3ff);
+            border-radius: 3px;
+        }
+
+        /* Main prediction */
+        .main-prediction {
+            background: linear-gradient(135deg, #00b894, #55a3ff);
+            color: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3);
+            }
+            100% {
+                box-shadow: 0 12px 25px rgba(0, 184, 148, 0.5);
+            }
+        }
+
+        .main-animal-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .main-confidence {
+            font-size: 1.1rem;
+            margin-bottom: 0.6rem;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        .main-info {
+            font-size: 0.8rem;
+            line-height: 1.3;
+            margin-bottom: 0.6rem;
+            opacity: 0.9;
+        }
+
+        .main-fun-fact {
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 0.6rem;
+            font-style: italic;
+            border-left: 3px solid rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        /* Other predictions */
+        .other-predictions {
+            margin-top: 0.6rem;
+        }
+
+        .other-title {
+            font-size: 0.9rem;
+            color: #2d3436;
+            margin-bottom: 0.6rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .result-item {
+            background: linear-gradient(135deg, #f8f9ff, #e8f2ff);
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin-bottom: 0.3rem;
+            border-left: 3px solid #74b9ff;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(116, 185, 255, 0.2);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .animal-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .confidence {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .upload-section,
+            .preview-section,
+            .results-section {
+                padding: 1rem;
+            }
+
+            .main-animal-name {
+                font-size: 1.5rem;
+            }
+
+            .main-confidence {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header - Sevimli hayvan dostu -->
+    <header class="header">
+        <h1>🐱🐶 Sevimli Hayvan Dostum 🦋🐘</h1>
+        <p>🌸 Fotoğrafını yükle, hangi sevimli dostun olduğunu öğren! 🌸</p>
+    </header>
+
+    <!-- Ana container -->
+    <div class="main-container">
+        <!-- Upload section - Sol -->
+        <div class="upload-section">
+            <div class="section-title">🌟 Fotoğraf Yükle</div>
+            
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-heart upload-icon"></i>
+                <div class="upload-text">
+                    <strong>Sevimli dostunu göster</strong><br>
+                    Fotoğrafını buraya koy
+                </div>
+                <button class="upload-btn" id="uploadBtn">
+                    <i class="fas fa-camera"></i> Fotoğraf Seç
+                </button>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+            </div>
+            
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div>Analiz ediyorum... 🧠</div>
+            </div>
+            
+            <!-- Messages -->
+            <div class="upload-success" id="uploadSuccess">
+                <i class="fas fa-check-circle"></i> Harika! Fotoğraf yüklendi! 💕
+            </div>
+            
+            <div class="error" id="errorMessage"></div>
+        </div>
+
+        <!-- Preview section - Orta -->
+        <div class="preview-section">
+            <div class="section-title">📸 Sevimli Dostun</div>
+            
+            <div class="preview-placeholder" id="previewPlaceholder">
+                <i class="fas fa-paw"></i>
+                <p>Fotoğrafın burada görünecek</p>
+            </div>
+            <img id="imagePreview" class="image-preview" alt="Sevimli dostun">
+        </div>
+
+        <!-- Results section - Sağ -->
+        <div class="results-section">
+            <div class="section-title">🎯 Kim Bu Sevimli Dost?</div>
+            
+            <div id="results">
+                <div style="text-align: center; color: #b2bec3; padding: 2rem; font-size: 1rem;">
+                    <i class="fas fa-star" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: #ffeaa7;"></i>
+                    <strong>Bir fotoğraf yükle</strong><br>
+                    Sevimli dostunu tanıyalım! 🐾
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const uploadSuccess = document.getElementById('uploadSuccess');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let isProcessing = false;
+
+        // Upload button click
+        uploadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!isProcessing) {
+                fileInput.click();
+            }
+        });
+
+        // Upload area click
+        uploadArea.addEventListener('click', (e) => {
+            if (e.target === uploadBtn || uploadBtn.contains(e.target)) {
+                return;
+            }
+            if (!isProcessing) {
+                fileInput.click();
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#e84393';
+            uploadArea.style.background = 'linear-gradient(135deg, #ffd3d3, #ffb3b3)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#fd79a8';
+            uploadArea.style.background = 'linear-gradient(135deg, #fff5f5, #ffe8e8)';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#fd79a8';
+            uploadArea.style.background = 'linear-gradient(135deg, #fff5f5, #ffe8e8)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Handle file upload
+        function handleFile(file) {
+            if (isProcessing) return;
+
+            if (!file.type.startsWith('image/')) {
+                showError('Lütfen sadece resim dosyası yükleyin! 📷');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showError('Dosya çok büyük! Maksimum 10MB olmalı. 📏');
+                return;
+            }
+
+            isProcessing = true;
+            hideMessages();
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+
+            // Show loading
+            loading.style.display = 'block';
+
+            // Upload file
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showResults(data);
+                    showSuccess('Tebrikler! Sevimli dostunu tanıdım! 🎉');
+                } else {
+                    showError(data.error || 'Bir hata oluştu! 😔');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Sunucu hatası! Lütfen tekrar deneyin. 🔄');
+            })
+            .finally(() => {
+                loading.style.display = 'none';
+                isProcessing = false;
+            });
+        }
+
+        // Show results
+        function showResults(data) {
+            const resultsHTML = `
+                <div class="main-prediction">
+                    <div class="main-animal-name">${data.prediction}</div>
+                    <div class="main-confidence">%${data.confidence} emin</div>
+                    <div class="main-info">${data.description}</div>
+                    <div class="main-fun-fact">
+                        💡 <strong>Sevimli Bilgi:</strong> ${data.fun_fact}
+                    </div>
+                </div>
+                
+                <div class="other-predictions">
+                    <div class="other-title">🌈 Diğer Olasılıklar</div>
+                    ${data.all_predictions.slice(1, 5).map(pred => `
+                        <div class="result-item">
+                            <div class="result-header">
+                                <span class="animal-name">${pred.class}</span>
+                                <span class="confidence">%${pred.confidence}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${pred.confidence}%"></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            results.innerHTML = resultsHTML;
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            uploadSuccess.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            uploadSuccess.style.display = 'block';
+            setTimeout(() => {
+                uploadSuccess.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Hide messages
+        function hideMessages() {
+            uploadSuccess.style.display = 'none';
+            errorMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
